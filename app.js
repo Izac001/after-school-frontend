@@ -9,18 +9,16 @@ createApp({
       cart: [],                 // holds the _id of each lesson added (one per space)
       showCart: false,          // false = lessons page, true = cart page
       sortAttribute: 'topic',   // which field to sort by
-      sortOrder: 'ascending'    // ascending or descending
+      sortOrder: 'ascending',   // ascending or descending
+      name: '',                 // checkout name
+      phone: '',                // checkout phone
+      orderMessage: ''          // confirmation message after checkout
     };
   },
 
   // Runs once when the app starts: GET all lessons from the back-end
   created() {
-    fetch(this.apiUrl + '/lessons')
-      .then(response => response.json())
-      .then(data => {
-        this.lessons = data;
-      })
-      .catch(error => console.error('Error loading lessons:', error));
+    this.loadLessons();
   },
 
   computed: {
@@ -36,18 +34,45 @@ createApp({
       });
     },
 
-    // Number of items in the cart
     cartCount() {
       return this.cart.length;
+    },
+
+    cartTotal() {
+      return this.cart.reduce((total, id) => total + this.getLesson(id).price, 0);
+    },
+
+    // Regular expressions: letters (and spaces) only for name, digits only for phone
+    validName() {
+      return /^[A-Za-z\s]+$/.test(this.name);
+    },
+    validPhone() {
+      return /^[0-9]+$/.test(this.phone);
+    },
+
+    // Checkout is only enabled when the cart has items and both fields are valid
+    canCheckout() {
+      return this.cart.length > 0 && this.validName && this.validPhone;
     }
   },
 
   methods: {
+    // GET all lessons (fetch with promises)
+    loadLessons() {
+      fetch(this.apiUrl + '/lessons')
+        .then(response => response.json())
+        .then(data => {
+          this.lessons = data;
+        })
+        .catch(error => console.error('Error loading lessons:', error));
+    },
+
     // Add one space of a lesson to the cart
     addToCart(lesson) {
       if (lesson.space > 0) {
         this.cart.push(lesson._id);
         lesson.space--;
+        this.orderMessage = '';
       }
     },
 
@@ -67,10 +92,53 @@ createApp({
       lesson.space++;
       this.cart.splice(index, 1);
 
-      // If the cart is now empty, go back to the lessons page
-      if (this.cart.length === 0) {
+      if (this.cart.length === 0 && !this.orderMessage) {
         this.showCart = false;
       }
+    },
+
+    // Checkout: POST the order, then PUT the new space for each lesson
+    checkout() {
+      // Unique lesson IDs in the cart (e.g. 3x Coding counts as one ID)
+      const lessonIDs = [...new Set(this.cart)];
+
+      const order = {
+        name: this.name,
+        phone: this.phone,
+        lessonIDs: lessonIDs,
+        spaces: this.cart.length
+      };
+
+      // 1. POST the new order
+      fetch(this.apiUrl + '/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order)
+      })
+        .then(response => response.json())
+        .then(() => {
+          // 2. PUT the updated space for every lesson in the order
+          const updates = lessonIDs.map(id => {
+            const lesson = this.getLesson(id);
+            return fetch(this.apiUrl + '/lessons/' + id, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ space: lesson.space })
+            });
+          });
+          return Promise.all(updates);
+        })
+        .then(() => {
+          // 3. Show confirmation and reset the cart and form
+          this.orderMessage = 'Thank you, ' + this.name + '! Your order has been submitted.';
+          this.cart = [];
+          this.name = '';
+          this.phone = '';
+        })
+        .catch(error => {
+          console.error('Checkout failed:', error);
+          this.orderMessage = 'Sorry, something went wrong. Please try again.';
+        });
     }
   }
 }).mount('#app');
