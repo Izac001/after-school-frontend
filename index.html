@@ -38,6 +38,8 @@
         <label><input type="radio" value="descending" v-model="sortOrder"> Descending</label>
       </div>
 
+      <p v-if="lessons.length === 0">Loading lessons... (this can take up to 50 seconds if the server is waking up)</p>
+
       <!-- Lesson list -->
       <div class="lessons">
         <div class="lesson" v-for="lesson in sortedLessons" :key="lesson._id">
