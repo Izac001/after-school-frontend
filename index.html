@@ -7,6 +7,8 @@
 
   <!-- Vue.js framework -->
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Font Awesome icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,9 +16,8 @@
   <div id="app">
 
     <!-- HEADER: title + cart button -->
-    <header>
-      <h1>{{ siteName }}</h1>
-      <button class="cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0 && !showCart">
+          <button class="cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0 && !showCart">
+        <i class="fa-solid fa-cart-shopping"></i>
         {{ showCart ? 'Back to Lessons' : 'Cart (' + cartCount + ')' }}
       </button>
     </header>
