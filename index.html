@@ -15,13 +15,15 @@
 <body>
   <div id="app">
 
-    <!-- HEADER: title + cart button -->
-          <button class="cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0 && !showCart">
+        <!-- HEADER: title + cart button -->
+    <header>
+      <h1>{{ siteName }}</h1>
+      <button class="cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0 && !showCart">
         <i class="fa-solid fa-cart-shopping"></i>
         {{ showCart ? 'Back to Lessons' : 'Cart (' + cartCount + ')' }}
       </button>
     </header>
-
+    
     <!-- ================= LESSONS PAGE ================= -->
     <div v-if="!showCart">
 
