@@ -152,3 +152,9 @@ button:disabled {
   transform: translateY(-3px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
+
+@media (max-width: 600px) {
+  .lesson { width: 100%; }
+  .sort { flex-wrap: wrap; }
+  header { flex-direction: column; gap: 10px; align-items: flex-start; }
+}
